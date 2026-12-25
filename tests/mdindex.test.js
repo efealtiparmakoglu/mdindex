@@ -53,3 +53,14 @@ test('links are stripped from titles', () => {
   assert.strictEqual(h[0].title, 'Docs');
   assert.strictEqual(h[0].slug, 'docs');
 });
+
+test('only a matching fence can end a code example', () => {
+  for (const [outer, other] of [['````', '~~~'], ['~~~~', '```']]) {
+    const md = [
+      '# Before', '  ' + outer + 'md', outer.slice(1), '# Short',
+      other, '# Other marker', outer + 'js', '# Info string',
+      '    ' + outer, '# Indented', outer + outer[0] + '  ', '## After',
+    ].join('\r\n');
+    assert.deepStrictEqual(extractHeadings(md, 3).map(h => h.title), ['Before', 'After']);
+  }
+});
