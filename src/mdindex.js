@@ -28,16 +28,20 @@ function githubSlug(text) {
 function extractHeadings(text, maxDepth) {
   const headings = [];
   const seen = new Map();
-  let inFence = false;
+  let opening = null;
   for (const raw of text.split('\n')) {
-    const fence = raw.match(/^\s*(```+|~~~+)/);
-    if (fence) {
-      if (!inFence || fence[1].length >= (headings._fenceLen || 0)) {
-        inFence = !inFence;
+    const fence = raw.match(/^ {0,3}(`{3,}|~{3,})([^\n]*)/);
+    if (opening) {
+      if (fence && fence[1][0] === opening[0] &&
+          fence[1].length >= opening.length && !fence[2].trim()) {
+        opening = null;
       }
       continue;
     }
-    if (inFence) continue;
+    if (fence && (fence[1][0] === '~' || !fence[2].includes('`'))) {
+      opening = fence[1];
+      continue;
+    }
     const m = raw.match(/^(#{1,6})\s+(.+?)\s*#*\s*$/);
     if (!m) continue;
     const level = m[1].length;
